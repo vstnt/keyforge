@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+data/
+keyforge.config.json
+keyforge.portable
+*.corrupted-*.json
+*.applied.json
+.cfg-*.json
+*.log

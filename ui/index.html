@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="keyforge-token" content="__KEYFORGE_TOKEN__">
+  <title>KeyForge · Editor Visual de Remapeamentos AHK</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <img src="/favicon.svg" alt="KeyForge" class="brand-icon">
+          <div>
+            <div class="brand-title">KeyForge</div>
+            <div class="brand-sub">AutoHotkey v2 Studio</div>
+          </div>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="profile-bar">
+          <label for="profileSelect" class="sr-only">Perfil ativo</label>
+          <select id="profileSelect" class="select-pill" title="Trocar perfil ativo"></select>
+          <button id="btnManageProfiles" class="btn btn-ghost btn-sm" title="Gerenciar perfis de remapeamento">
+            Perfis
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div id="ahkStatusPill" class="status-pill status-unknown" title="Estado do motor AutoHotkey v2">
+          <span class="status-dot"></span>
+          <span id="ahkStatusText">Verificando...</span>
+        </div>
+        <button id="btnTogglePause" class="btn btn-ghost btn-sm" disabled>Pausar</button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnPreviewAhk" class="btn btn-ghost btn-sm" title="Visualizar script .ahk gerado">
+          Ver .ahk
+        </button>
+        <button id="btnSettings" class="btn btn-ghost btn-sm" title="Configurações, Startup, Importar/Exportar">
+          Ajustes
+        </button>
+        <button id="btnThemeToggle" class="btn btn-ghost btn-icon" title="Alternar tema claro/escuro">
+          ☀
+        </button>
+        <button id="btnDiscard" class="btn btn-danger-ghost btn-sm hidden" title="Descartar alterações não aplicadas e voltar ao último estado aplicado">
+          Descartar
+        </button>
+        <button id="btnApply" class="btn btn-primary">
+          <span id="dirtyDot" class="dirty-dot hidden"></span>
+          Aplicar e Recarregar
+        </button>
+      </div>
+    </header>
+
+    <!-- Legacy Startup Copy Banner (shown only if duplicate Startup\remapeamentos.ahk exists) -->
+    <div id="legacyBanner" class="banner banner-warning hidden">
+      <div class="banner-text">
+        <strong>Arquivo duplicado detectado no Startup:</strong>
+        existe uma cópia antiga de <code>remapeamentos.ahk</code> na pasta Inicializar do Windows.
+        Ao clicar em <strong>Unificar agora</strong>, o KeyForge faz backup e substitui por um atalho limpo para a fonte única.
+      </div>
+      <button id="btnFixLegacy" class="btn btn-sm btn-warning">Unificar agora</button>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left: Keyboard Canvas + Rules Overview -->
+      <section class="stage">
+        <div class="stage-toolbar">
+          <div class="segmented" id="layoutSwitcher" role="tablist" aria-label="Layout visual do teclado">
+            <button data-layout="abnt2_full" class="seg-btn active">ABNT2 100%</button>
+            <button data-layout="ansi_full" class="seg-btn">US / ANSI</button>
+            <button data-layout="compact_75" class="seg-btn">Notebook / 75%</button>
+            <button data-layout="numpad_focus" class="seg-btn">Foco Numpad</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="segmented segmented-sm" id="numLockSwitcher" title="Alterna visualização das teclas do Numpad">
+              <button data-numlock="off" class="seg-btn active">NumLock OFF</button>
+              <button data-numlock="on" class="seg-btn">NumLock ON</button>
+            </div>
+            <button id="btnCaptureAndEdit" class="btn btn-accent-soft btn-sm" title="Pressione qualquer tecla física em qualquer teclado para editar">
+              ⌨ Capturar tecla
+            </button>
+            <button id="btnAddCustomKey" class="btn btn-ghost btn-sm" title="Adicionar tecla extra (F13-F24, mídia, mouse, ScanCode)">
+              + Tecla extra
+            </button>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-bar">
+          <span class="legend-item"><span class="swatch swatch-send"></span>Atalho</span>
+          <span class="legend-item"><span class="swatch swatch-hybrid"></span>Híbrida (Hold/Combo)</span>
+          <span class="legend-item"><span class="swatch swatch-remap"></span>Remap nativo</span>
+          <span class="legend-item"><span class="swatch swatch-text"></span>Texto</span>
+          <span class="legend-item"><span class="swatch swatch-special"></span>Especial</span>
+          <span class="legend-item"><span class="swatch swatch-disabled"></span>Desativada</span>
+          <span class="legend-hint">Clique em qualquer tecla para editar · Passe o mouse numa híbrida para ver combos</span>
+        </div>
+
+        <!-- Keyboard Chassis -->
+        <div class="keyboard-frame">
+          <div id="keyboardContainer" class="keyboard-chassis"></div>
+        </div>
+
+        <!-- Extra / Off-layout mapped keys strip -->
+        <div id="offLayoutTray" class="off-layout-tray hidden">
+          <div class="tray-title">Teclas mapeadas fora do layout atual</div>
+          <div id="offLayoutKeys" class="off-layout-keys"></div>
+        </div>
+
+        <!-- Warnings Banner -->
+        <div id="warningsBox" class="warnings-box hidden"></div>
+
+        <!-- Rules Table / Quick List -->
+        <div class="rules-panel">
+          <div class="rules-panel-header">
+            <div class="rules-title">
+              Mapeamentos do perfil
+              <span id="rulesCountBadge" class="count-badge">0</span>
+            </div>
+            <div class="rules-controls">
+              <input id="rulesSearch" type="search" class="input input-sm" placeholder="Filtrar por tecla, atalho ou app...">
+              <button id="btnImportAhkQuick" class="btn btn-ghost btn-sm">Importar .ahk</button>
+            </div>
+          </div>
+          <div id="rulesList" class="rules-list"></div>
+        </div>
+      </section>
+
+      <!-- Right: Rule Inspector & Editor -->
+      <aside class="inspector" id="inspectorPanel">
+        <div id="inspectorEmpty" class="inspector-empty">
+          <div class="empty-art">⌨</div>
+          <h3>Selecione uma tecla</h3>
+          <p>Clique em qualquer tecla no teclado ao lado ou use <strong>Capturar tecla</strong> para mapear uma tecla física de qualquer teclado.</p>
+          <div class="empty-actions">
+            <button id="btnEmptyCapture" class="btn btn-primary btn-sm">⌨ Capturar tecla física</button>
+            <button id="btnEmptyImport" class="btn btn-ghost btn-sm">Importar .ahk existente</button>
+          </div>
+          <div class="tips-card">
+            <div class="tips-title">Dica · Tecla Híbrida</div>
+            <p>Qualquer tecla (como o <strong>Num 5</strong> ou <strong>CapsLock</strong>) pode agir de um jeito sozinha e disparar combos como <strong>Alt+Tab</strong> quando combinada com outras teclas.</p>
+          </div>
+        </div>
+
+        <form id="ruleForm" class="inspector-form hidden" autocomplete="off">
+          <div class="inspector-header">
+            <div class="selected-key-pill">
+              <span class="selected-key-code" id="inspKeyCode">NumpadClear</span>
+              <span class="selected-key-label" id="inspKeyLabel">Num 5 (Clear)</span>
+            </div>
+            <div class="inspector-header-actions">
+              <label class="switch" title="Ativar ou desativar esta regra">
+                <input type="checkbox" id="fieldEnabled" checked>
+                <span class="slider"></span>
+              </label>
+              <button type="button" id="btnDeleteRule" class="btn btn-danger-ghost btn-sm hidden" title="Remover regra">
+                Remover
+              </button>
+            </div>
+          </div>
+
+          <!-- Multiple rules per key (e.g. Global + per-app scopes) -->
+          <div id="keyRulesBar" class="key-rules-bar hidden">
+            <div id="keyRulesTabs" class="key-rules-tabs"></div>
+            <button type="button" id="btnNewRuleOnKey" class="btn btn-accent-soft btn-xs" title="Criar outra regra nesta mesma tecla (ex.: para um aplicativo específico)">
+              + Nova regra
+            </button>
+          </div>
+
+          <!-- Rule Type Picker -->
+          <div class="form-group">
+            <label class="form-label">Comportamento da tecla</label>
+            <div class="type-grid" id="ruleTypeGrid">
+              <button type="button" data-type="send" class="type-card active">
+                <span class="type-name">Atalho</span>
+                <span class="type-desc">Ctrl+C, Win+V, Tab</span>
+              </button>
+              <button type="button" data-type="hybrid" class="type-card">
+                <span class="type-name">⚡ Híbrida</span>
+                <span class="type-desc">Hold / Tap + Combos</span>
+              </button>
+              <button type="button" data-type="remap" class="type-card">
+                <span class="type-name">Remap</span>
+                <span class="type-desc">Troca 1:1 nativa</span>
+              </button>
+              <button type="button" data-type="text" class="type-card">
+                <span class="type-name">Texto</span>
+                <span class="type-desc">Snippet literal</span>
+              </button>
+              <button type="button" data-type="special" class="type-card">
+                <span class="type-name">Especial</span>
+                <span class="type-desc">Mídia, AltTab, Win</span>
+              </button>
+              <button type="button" data-type="disabled" class="type-card">
+                <span class="type-name">Desativar</span>
+                <span class="type-desc">Bloqueia a tecla</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section: SEND -->
+          <div id="secSend" class="rule-section">
+            <div class="form-group">
+              <label class="form-label">Modificadores</label>
+              <div class="mod-row" id="sendMods">
+                <button type="button" class="mod-btn" data-mod="ctrl">Ctrl</button>
+                <button type="button" class="mod-btn" data-mod="alt">Alt</button>
+                <button type="button" class="mod-btn" data-mod="shift">Shift</button>
+                <button type="button" class="mod-btn" data-mod="win">Win</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sendTargetKey">Tecla de destino</label>
+              <div class="input-with-btn">
+                <input type="text" id="sendTargetKey" class="input" list="ahkKeysList" placeholder="Ex.: c, v, Tab, Backspace, Delete, Enter">
+                <button type="button" class="btn btn-ghost btn-sm" data-capture-target="sendTargetKey" title="Capturar tecla física">⌨</button>
+              </div>
+            </div>
+            <div class="preset-chips">
+              <span class="preset-label">Rápidos:</span>
+              <button type="button" class="chip" data-preset-mods="ctrl" data-preset-key="c">Ctrl+C</button>
+              <button type="button" class="chip" data-preset-mods="ctrl" data-preset-key="v">Ctrl+V</button>
+              <button type="button" class="chip" data-preset-mods="ctrl" data-preset-key="z">Ctrl+Z</button>
+              <button type="button" class="chip" data-preset-mods="ctrl" data-preset-key="y">Ctrl+Y</button>
+              <button type="button" class="chip" data-preset-mods="win" data-preset-key="v">Win+V</button>
+              <button type="button" class="chip" data-preset-mods="shift" data-preset-key="Enter">Shift+Enter</button>
+              <button type="button" class="chip" data-preset-mods="" data-preset-key="Backspace">Backspace</button>
+              <button type="button" class="chip" data-preset-mods="" data-preset-key="Delete">Delete</button>
+              <button type="button" class="chip" data-preset-mods="" data-preset-key="Tab">Tab</button>
+            </div>
+          </div>
+
+          <!-- Section: REMAP -->
+          <div id="secRemap" class="rule-section hidden">
+            <div class="form-group">
+              <label class="form-label" for="remapTargetKey">Substituir nativamente por</label>
+              <div class="input-with-btn">
+                <input type="text" id="remapTargetKey" class="input" list="ahkKeysList" placeholder="Ex.: LCtrl, LAlt, Escape, Delete">
+                <button type="button" class="btn btn-ghost btn-sm" data-capture-target="remapTargetKey" title="Capturar tecla física">⌨</button>
+              </div>
+              <div class="field-hint">Remapeamento 1:1 (ex.: CapsLock → LCtrl). Mantém comportamento de segurar e combinações com Ctrl/Shift/Alt.</div>
+            </div>
+          </div>
+
+          <!-- Section: TEXT -->
+          <div id="secText" class="rule-section hidden">
+            <div class="form-group">
+              <label class="form-label" for="textPayload">Texto a digitar (SendText)</label>
+              <textarea id="textPayload" class="textarea" rows="3" maxlength="2000" placeholder="Digite o texto ou snippet que será inserido literalmente..."></textarea>
+            </div>
+          </div>
+
+          <!-- Section: SPECIAL -->
+          <div id="secSpecial" class="rule-section hidden">
+            <div class="form-group">
+              <label class="form-label" for="specialAction">Ação especial do Windows / AHK</label>
+              <select id="specialAction" class="input"></select>
+            </div>
+          </div>
+
+          <!-- Section: DISABLED -->
+          <div id="secDisabled" class="rule-section hidden">
+            <div class="info-callout">
+              Esta tecla será bloqueada (não enviará nada ao Windows quando pressionada).
+            </div>
+          </div>
+
+          <!-- Section: HYBRID -->
+          <div id="secHybrid" class="rule-section hidden">
+            <div class="subcard">
+              <div class="subcard-title">1. Quando pressionada sozinha</div>
+              <div class="form-group">
+                <select id="hybridSoloMode" class="input">
+                  <option value="hold_key">Segurar uma tecla/modificador (ex.: Alt esquerdo)</option>
+                  <option value="tap_send">Toque simples envia atalho/tecla (ex.: Esc)</option>
+                  <option value="tap_and_hold">Toque rápido envia X · Segurar mantém Y</option>
+                  <option value="combo_only">Apenas prefixo para combos</option>
+                </select>
+              </div>
+
+              <div id="hybridHoldWrap" class="form-group">
+                <label class="form-label" for="hybridHoldKey">Tecla para segurar (Hold)</label>
+                <div class="input-with-btn">
+                  <input type="text" id="hybridHoldKey" class="input" list="ahkKeysList" placeholder="Ex.: LAlt, LCtrl, LShift, LWin">
+                  <button type="button" class="btn btn-ghost btn-sm" data-capture-target="hybridHoldKey" title="Capturar tecla física">⌨</button>
+                </div>
+              </div>
+
+              <div id="hybridTapWrap" class="hidden">
+                <div class="form-group">
+                  <label class="form-label">Modificadores do toque</label>
+                  <div class="mod-row" id="hybridTapMods">
+                    <button type="button" class="mod-btn" data-mod="ctrl">Ctrl</button>
+                    <button type="button" class="mod-btn" data-mod="alt">Alt</button>
+                    <button type="button" class="mod-btn" data-mod="shift">Shift</button>
+                    <button type="button" class="mod-btn" data-mod="win">Win</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="hybridTapKey">Tecla enviada no toque</label>
+                  <div class="input-with-btn">
+                    <input type="text" id="hybridTapKey" class="input" list="ahkKeysList" placeholder="Ex.: Escape, Tab, Space">
+                    <button type="button" class="btn btn-ghost btn-sm" data-capture-target="hybridTapKey" title="Capturar tecla física">⌨</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="hybridHoldMsWrap" class="form-group hidden">
+                <label class="form-label" for="hybridHoldMs">Tempo para considerar "segurar" (ms)</label>
+                <input type="number" id="hybridHoldMs" class="input" min="80" max="2000" step="10" value="200">
+              </div>
+
+              <div id="hybridPassthroughWrap" class="form-group hidden">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="hybridPassthrough">
+                  <span>Deixar a tecla original passar (prefixo <code>~</code>)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard-header">
+                <div class="subcard-title">2. Combos (esta tecla + outra)</div>
+                <button type="button" id="btnAddCombo" class="btn btn-accent-soft btn-xs">+ Combo</button>
+              </div>
+              <div id="hybridCombosList" class="combos-list"></div>
+            </div>
+          </div>
+
+          <!-- Metadata & App Scope -->
+          <div class="form-divider"></div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="fieldLabel">Rótulo curto (opcional)</label>
+              <input type="text" id="fieldLabel" class="input" maxlength="80" placeholder="Ex.: Copiar, Alt+Tab">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fieldAppFilter">Somente no app (opcional)</label>
+              <input type="text" id="fieldAppFilter" class="input" maxlength="120" placeholder="Global (ou Code.exe)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fieldNotes">Notas (opcional)</label>
+            <input type="text" id="fieldNotes" class="input" maxlength="240" placeholder="Lembrete que vira comentário no .ahk">
+          </div>
+
+          <div class="inspector-footer">
+            <button type="submit" class="btn btn-primary btn-block">Salvar nesta tecla</button>
+          </div>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Shared Datalist for AHK v2 Keys -->
+  <datalist id="ahkKeysList"></datalist>
+
+  <!-- Modal: Preview AHK -->
+  <div id="modalPreview" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Script AutoHotkey v2 gerado</h3>
+          <div id="previewValidationBadge" class="modal-sub">Pronto para validação</div>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modalPreview">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="ahkPreviewCode" class="code-box"></pre>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCopyAhk" class="btn btn-ghost btn-sm">Copiar código</button>
+        <button id="btnDownloadAhk" class="btn btn-ghost btn-sm">⬇ Baixar .ahk</button>
+        <button id="btnValidateAhk" class="btn btn-accent-soft btn-sm">Validar com AHK v2</button>
+        <button class="btn btn-primary btn-sm" data-close-modal="modalPreview">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Profiles & Import/Export -->
+  <div id="modalProfiles" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Perfis de Remapeamento</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modalProfiles">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="profilesManagerList" class="profiles-list"></div>
+        <div class="form-divider"></div>
+        <div class="form-group">
+          <label class="form-label" for="newProfileName">Novo perfil</label>
+          <div class="input-with-btn">
+            <input type="text" id="newProfileName" class="input" maxlength="60" placeholder="Ex.: Notebook em viagem, Jogos, FL Studio">
+            <button id="btnCreateProfile" class="btn btn-primary btn-sm">Criar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings / Import / Export -->
+  <div id="modalSettings" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Ajustes, Startup e Portabilidade</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modalSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="settingAhkPath">Caminho do arquivo .ahk gerado</label>
+          <input type="text" id="settingAhkPath" class="input" placeholder="C:\Users\...\Documents\AutoHotkey\remapeamentos.ahk">
+          <div class="field-hint">O KeyForge mantém este arquivo como fonte única e aponta o Startup para ele.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="settingStartWithWindows">
+            <span>Iniciar remapeamentos automaticamente com o Windows (atalho único no Startup)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="settingTrayOpensEditor">
+            <span>Duplo clique no ícone do AutoHotkey na bandeja abre o KeyForge</span>
+          </label>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="subcard-title" style="margin-bottom: 10px;">Portabilidade (levar para outro notebook)</div>
+        <div class="button-row-wrap">
+          <button id="btnExportJson" class="btn btn-ghost btn-sm">⬇ Exportar JSON</button>
+          <label class="btn btn-ghost btn-sm file-btn">
+            ⬆ Importar JSON
+            <input type="file" id="inputImportJson" accept=".json" hidden>
+          </label>
+          <button id="btnOpenImportAhk" class="btn btn-accent-soft btn-sm">Importar script .ahk</button>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="meta-info" id="settingsMetaInfo"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" data-close-modal="modalSettings">Cancelar</button>
+        <button id="btnSaveSettings" class="btn btn-primary btn-sm">Salvar ajustes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import AHK -->
+  <div id="modalImportAhk" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Importar script AutoHotkey v2 (.ahk)</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modalImportAhk">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-sub" style="margin-bottom: 10px;">
+          Cole o conteúdo de um <code>.ahk</code> ou carregue o arquivo atual. As regras serão importadas para o perfil selecionado.
+        </p>
+        <div class="button-row-wrap" style="margin-bottom: 10px;">
+          <button id="btnLoadCurrentAhkFile" class="btn btn-accent-soft btn-sm">Carregar arquivo .ahk atual do disco</button>
+          <label class="btn btn-ghost btn-sm file-btn">
+            Escolher arquivo .ahk...
+            <input type="file" id="inputImportAhkFile" accept=".ahk,.txt" hidden>
+          </label>
+        </div>
+        <textarea id="importAhkTextarea" class="textarea code-textarea" rows="12" placeholder="#Requires AutoHotkey v2.0&#10;NumpadEnd::Send(&quot;^c&quot;)"></textarea>
+        <div id="importAhkReport" class="field-hint" style="margin-top: 8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <label class="checkbox-row" style="margin-right: auto;">
+          <input type="checkbox" id="importReplaceAll" checked>
+          <span>Substituir regras do perfil atual</span>
+        </label>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modalImportAhk">Cancelar</button>
+        <button id="btnRunImportAhk" class="btn btn-primary btn-sm">Importar regras</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Key -->
+  <div id="modalCustomKey" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Selecionar tecla extra / personalizada</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modalCustomKey">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-sub" style="margin-bottom: 10px;">
+          Ideal para teclas especiais (F13–F24, Mídia, botões laterais do mouse ou ScanCodes como <code>SC073</code>).
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="customKeyInput">Nome AHK v2 da tecla</label>
+          <div class="input-with-btn">
+            <input type="text" id="customKeyInput" class="input" list="ahkKeysList" placeholder="Ex.: F13, XButton1, Volume_Mute, SC073">
+            <button type="button" class="btn btn-ghost btn-sm" data-capture-target="customKeyInput" title="Capturar tecla física">⌨</button>
+          </div>
+        </div>
+        <div class="preset-chips">
+          <button type="button" class="chip" data-custom-pick="F13">F13</button>
+          <button type="button" class="chip" data-custom-pick="F14">F14</button>
+          <button type="button" class="chip" data-custom-pick="XButton1">Mouse Voltar</button>
+          <button type="button" class="chip" data-custom-pick="XButton2">Mouse Avançar</button>
+          <button type="button" class="chip" data-custom-pick="Media_Play_Pause">Play/Pause</button>
+          <button type="button" class="chip" data-custom-pick="Volume_Mute">Mudo</button>
+          <button type="button" class="chip" data-custom-pick="Launch_App2">Calculadora</button>
+          <button type="button" class="chip" data-custom-pick="AppsKey">Menu</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" data-close-modal="modalCustomKey">Cancelar</button>
+        <button id="btnConfirmCustomKey" class="btn btn-primary btn-sm">Abrir no editor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Physical Key Capture -->
+  <div id="captureOverlay" class="capture-overlay hidden">
+    <div class="capture-card">
+      <div class="capture-pulse">⌨</div>
+      <h3>Pressione a tecla desejada...</h3>
+      <p>Os remapeamentos ativos são pausados por alguns segundos para capturar a tecla física exata (inclusive <strong>Numpad</strong>, <strong>F12</strong>, <strong>Alt</strong> ou <strong>Win</strong>).</p>
+      <div class="capture-hint">Aguardando entrada do Windows (até 10s)</div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/layouts.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

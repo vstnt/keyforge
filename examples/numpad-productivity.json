@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "activeProfileId": "example-numpad",
+  "settings": {
+    "layout": "abnt2_full",
+    "theme": "dark",
+    "numLockView": "off",
+    "startWithWindows": true,
+    "trayOpensEditor": true
+  },
+  "profiles": [
+    {
+      "id": "example-numpad",
+      "name": "Numpad Produtividade (Exemplo)",
+      "description": "Transforma o Numpad (NumLock OFF) em um macropad de edição com tecla híbrida no 5",
+      "rules": [
+        {
+          "id": "ex_ins",
+          "trigger": "NumpadIns",
+          "type": "send",
+          "targetKey": "v",
+          "modifiers": ["win"],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Histórico Win+V",
+          "notes": ""
+        },
+        {
+          "id": "ex_end",
+          "trigger": "NumpadEnd",
+          "type": "send",
+          "targetKey": "c",
+          "modifiers": ["ctrl"],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Copiar",
+          "notes": ""
+        },
+        {
+          "id": "ex_down",
+          "trigger": "NumpadDown",
+          "type": "send",
+          "targetKey": "v",
+          "modifiers": ["ctrl"],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Colar",
+          "notes": ""
+        },
+        {
+          "id": "ex_pgdn",
+          "trigger": "NumpadPgDn",
+          "type": "send",
+          "targetKey": "z",
+          "modifiers": ["ctrl"],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Desfazer",
+          "notes": ""
+        },
+        {
+          "id": "ex_left",
+          "trigger": "NumpadLeft",
+          "type": "send",
+          "targetKey": "Tab",
+          "modifiers": [],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Tab",
+          "notes": ""
+        },
+        {
+          "id": "ex_clear",
+          "trigger": "NumpadClear",
+          "type": "hybrid",
+          "soloMode": "hold_key",
+          "holdKey": "LAlt",
+          "tapTargetKey": "",
+          "tapModifiers": [],
+          "holdMs": 200,
+          "passthrough": false,
+          "combos": [
+            {
+              "id": "ex_cmb_alttab",
+              "withKey": "NumpadLeft",
+              "actionType": "special",
+              "special": "AltTab",
+              "label": "Alt+Tab"
+            }
+          ],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Alt / Alt+Tab",
+          "notes": "Segurar sozinho age como Alt esquerdo; 5 + 4 alterna janelas"
+        },
+        {
+          "id": "ex_right",
+          "trigger": "NumpadRight",
+          "type": "send",
+          "targetKey": "Backspace",
+          "modifiers": [],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Backspace",
+          "notes": ""
+        },
+        {
+          "id": "ex_home",
+          "trigger": "NumpadHome",
+          "type": "send",
+          "targetKey": "y",
+          "modifiers": ["ctrl"],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Refazer",
+          "notes": ""
+        },
+        {
+          "id": "ex_up",
+          "trigger": "NumpadUp",
+          "type": "send",
+          "targetKey": "Space",
+          "modifiers": [],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Espaço",
+          "notes": ""
+        },
+        {
+          "id": "ex_pgup",
+          "trigger": "NumpadPgUp",
+          "type": "send",
+          "targetKey": "Delete",
+          "modifiers": [],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Delete",
+          "notes": ""
+        },
+        {
+          "id": "ex_sub",
+          "trigger": "NumpadSub",
+          "type": "send",
+          "targetKey": "a",
+          "modifiers": ["ctrl"],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Selecionar tudo",
+          "notes": ""
+        },
+        {
+          "id": "ex_add",
+          "trigger": "NumpadAdd",
+          "type": "send",
+          "targetKey": "Enter",
+          "modifiers": ["shift"],
+          "enabled": true,
+          "appFilter": "",
+          "label": "Quebra de linha",
+          "notes": ""
+        }
+      ]
+    }
+  ]
+}
