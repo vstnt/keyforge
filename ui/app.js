@@ -149,7 +149,7 @@
             : rule.soloMode === "tap_and_hold"
             ? `${compactKeyText(rule.tapTargetKey)}/${compactKeyText(rule.holdKey)}`
             : "Combo";
-        return count > 0 ? `${solo}⚡${count}` : solo;
+        return count > 0 ? `${solo}·${count}` : solo;
       }
       default:
         return rule.type;
@@ -542,16 +542,36 @@
   function renderWarnings() {
     const box = document.getElementById("warningsBox");
     box.innerHTML = "";
-    if (!state.warnings.length) {
+    // Show only real warnings on the main stage; keep info notes unobtrusively inside the rule inspector
+    const urgent = state.warnings.filter((w) => w.level === "warning");
+    if (!urgent.length) {
       box.classList.add("hidden");
-      return;
+    } else {
+      box.classList.remove("hidden");
+      urgent.forEach((w) => {
+        const div = document.createElement("div");
+        div.textContent = `⚠ ${w.message}`;
+        box.appendChild(div);
+      });
     }
-    box.classList.remove("hidden");
-    state.warnings.forEach((w) => {
-      const div = document.createElement("div");
-      div.textContent = `⚠ ${w.message}`;
-      box.appendChild(div);
-    });
+
+    const hintsBox = document.getElementById("inspRuleHints");
+    if (hintsBox) {
+      hintsBox.innerHTML = "";
+      const ruleHints = state.selectedRuleId
+        ? state.warnings.filter((w) => w.ruleId === state.selectedRuleId)
+        : [];
+      if (!ruleHints.length) {
+        hintsBox.classList.add("hidden");
+      } else {
+        hintsBox.classList.remove("hidden");
+        ruleHints.forEach((w) => {
+          const div = document.createElement("div");
+          div.textContent = `ℹ ${w.message}`;
+          hintsBox.appendChild(div);
+        });
+      }
+    }
   }
 
   function renderStatusOnly() {
@@ -910,6 +930,7 @@
     renderHybridCombos();
     renderKeyboard();
     renderRulesList();
+    renderWarnings();
   }
 
   function clearSelection() {

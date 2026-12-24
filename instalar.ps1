@@ -39,7 +39,10 @@ if (-not $ahkExe) {
     Write-Host "[OK] AutoHotkey v2: $ahkExe" -ForegroundColor Green
 }
 
-# 3. Criar atalho no Menu Iniciar
+# 3. Criar atalho no Menu Iniciar com o ícone oficial do KeyForge
+$IconFile = Join-Path $Root "ui\keyforge.ico"
+$IconLoc = if (Test-Path $IconFile) { "$IconFile,0" } else { "$env:SystemRoot\System32\imageres.dll,109" }
+
 $ws = New-Object -ComObject WScript.Shell
 $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\KeyForge.lnk"
 $sc = $ws.CreateShortcut($startMenu)
@@ -47,7 +50,7 @@ $sc.TargetPath = "wscript.exe"
 $sc.Arguments = "`"$LauncherVbs`""
 $sc.WorkingDirectory = $Root
 $sc.Description = "KeyForge - Editor Visual de Remapeamentos AutoHotkey v2"
-$sc.IconLocation = "$env:SystemRoot\System32\imageres.dll,109"
+$sc.IconLocation = $IconLoc
 $sc.Save()
 Write-Host "[OK] Atalho criado no Menu Iniciar: $startMenu" -ForegroundColor Green
 
@@ -58,7 +61,7 @@ if ($CriarAtalhoDesktop) {
     $sc2.Arguments = "`"$LauncherVbs`""
     $sc2.WorkingDirectory = $Root
     $sc2.Description = "KeyForge - Editor Visual de Remapeamentos AutoHotkey v2"
-    $sc2.IconLocation = "$env:SystemRoot\System32\imageres.dll,109"
+    $sc2.IconLocation = $IconLoc
     $sc2.Save()
     Write-Host "[OK] Atalho criado na Área de Trabalho: $desktop" -ForegroundColor Green
 }

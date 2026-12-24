@@ -1009,6 +1009,19 @@ html, body {
   gap: 8px;
 }
 
+.insp-hints {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 .inspector-footer {
   position: sticky;
   bottom: -18px;

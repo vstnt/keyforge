@@ -178,7 +178,8 @@ keyforge/
 │   ├── styles.css                  # Tema Mechanical Studio (escuro/claro, WCAG AA, auto-fit)
 │   ├── layouts.js                  # Layouts ABNT2 100%, US/ANSI, Notebook 75% e Foco Numpad
 │   ├── app.js                      # Estado, editor híbrido, captura física e rollback
-│   └── favicon.svg                 # Ícone vetorial
+│   ├── favicon.svg                 # Ícone vetorial da janela
+│   └── keyforge.ico                # Ícone multi-resolução (Menu Iniciar e bandeja do Windows)
 ├── scripts/
 │   └── capture_key.ahk             # Helper AHK v2 de captura física de tecla única
 ├── examples/
