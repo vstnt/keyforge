@@ -88,6 +88,47 @@ html, body {
   font-size: 13.5px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Sleek native-like custom scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-theme="light"] * {
+  scrollbar-color: rgba(71, 85, 105, 0.3) transparent;
+}
+
+[data-theme="light"] *::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.26);
+}
+
+[data-theme="light"] *::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 85, 105, 0.48);
 }
 
 .sr-only {
@@ -106,7 +147,8 @@ html, body {
 .app-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 /* Top Bar */
@@ -341,15 +383,18 @@ html, body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   flex: 1;
-  min-height: calc(100vh - 58px);
+  min-height: 0;
+  overflow: hidden;
 }
 
 .stage {
-  padding: 14px 18px 22px;
+  padding: 14px 18px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* Stage Toolbar */
@@ -440,6 +485,14 @@ html, body {
   width: 100%;
   overflow-x: auto;
   padding: 2px 0;
+  flex: none;
+}
+
+.stage-toolbar,
+.legend-bar,
+.off-layout-tray,
+.warnings-box {
+  flex: none;
 }
 
 .keyboard-chassis {
@@ -753,16 +806,21 @@ html, body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
+  flex: 1;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
 }
 
 .rules-panel-header {
-  padding: 11px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  flex: none;
 }
 
 .rules-title {
@@ -791,7 +849,8 @@ html, body {
 .rules-list {
   display: flex;
   flex-direction: column;
-  max-height: 310px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -926,9 +985,8 @@ html, body {
   border-left: 1px solid var(--border);
   padding: 18px;
   overflow-y: auto;
-  max-height: calc(100vh - 58px);
-  position: sticky;
-  top: 58px;
+  height: 100%;
+  min-height: 0;
 }
 
 .inspector-empty {
@@ -1485,12 +1543,18 @@ html, body {
 }
 
 @media (max-width: 1100px) {
+  html, body, .app-shell, .workspace, .stage {
+    height: auto;
+    overflow: visible;
+  }
   .workspace {
     grid-template-columns: 1fr;
   }
+  .rules-list {
+    max-height: 340px;
+  }
   .inspector {
-    position: static;
-    max-height: none;
+    height: auto;
     border-left: none;
     border-top: 1px solid var(--border);
   }
