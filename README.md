@@ -4,212 +4,212 @@
 
 # KeyForge
 
-**Editor visual moderno, leve e portável para remapeamento de teclado por cima do AutoHotkey v2.**
+**A modern, lightweight, portable visual keyboard remapper built on top of AutoHotkey v2.**
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat-square&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![AutoHotkey v2](https://img.shields.io/badge/Engine-AutoHotkey%20v2-334455?style=flat-square)](https://www.autohotkey.com/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B%20(stdlib%20only)-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
 
-*A modern, zero-dependency visual keyboard remapper built on top of pure AutoHotkey v2 — full keyboard layouts (ABNT2, US/ANSI, Compact 75%, Numpad Focus), generalized Hybrid Keys (Hold/Tap + Combos like Alt+Tab), physical key capture, per-app rules, profiles, and instant rollback.*
+[Versão em português](README.pt-BR.md)
 
 </div>
 
 ---
 
-## Por que o KeyForge?
+## Why KeyForge?
 
-Ferramentas prontas de remapeamento no Windows costumam cair em um de dois extremos:
-- **Muito limitadas** (troca 1:1 no Registro, sem atalhos compostos ou combos), ou
-- **Pesadas / instáveis** em certos notebooks ou fechadas/pagas.
+Off-the-shelf Windows keyboard remappers tend to fall into one of two extremes:
+- **Too limited** (1:1 Registry swaps with no compound shortcuts or combos), or
+- **Heavy / unstable** on certain laptops, or closed-source/paid.
 
-Enquanto isso, o **AutoHotkey v2** é extremamente leve e confiável — só falta uma interface visual prática para conferir e editar seus atalhos.
+Meanwhile, **AutoHotkey v2** is rock-solid and featherweight — it just lacks a practical visual interface for inspecting and editing your bindings.
 
-O **KeyForge** resolve isso mantendo o melhor dos dois mundos:
+**KeyForge** bridges the gap, keeping the best of both worlds:
 
 ```mermaid
 flowchart LR
-    UI["KeyForge Visual Studio\n(abre sob demanda · fecha sem zumbis)"]
-    CFG["config.json\n(perfis + snapshot aplicado)"]
-    VAL["AutoHotkey64.exe /validate\n(validação obrigatória)"]
-    AHK["remapeamentos.ahk\n(motor leve em 2º plano + bandeja + IPC)"]
+    UI["KeyForge Visual Studio\n(opens on demand · no zombie processes)"]
+    CFG["config.json\n(profiles + applied snapshot)"]
+    VAL["AutoHotkey64.exe /validate\n(mandatory validation)"]
+    AHK["remapeamentos.ahk\n(lightweight background engine + tray + IPC)"]
 
-    UI <-->|"HTTP localhost + token CSRF"| CFG
-    CFG -->|"Gera script limpo"| VAL
-    VAL -->|"Backup + escrita atômica"| AHK
-    AHK -.->|"Duplo clique na bandeja"| UI
+    UI <-->|"Localhost HTTP + CSRF token"| CFG
+    CFG -->|"Generates clean script"| VAL
+    VAL -->|"Backup + atomic write"| AHK
+    AHK -.->|"Tray double-click"| UI
 ```
 
-Quando você fecha a janela do KeyForge, **nenhum processo Python fica rodando em segundo plano** — só o seu `remapeamentos.ahk` puro no AutoHotkey v2 (< 5 MB de RAM).
+When you close the KeyForge window, **no Python process stays running in the background** — only your pure `remapeamentos.ahk` script running in AutoHotkey v2 (< 5 MB RAM).
 
 ---
 
-## Recursos
+## Features
 
-### Teclado visual interativo e portável
-- **4 layouts em 1 clique:** `ABNT2 100%` (com `Ç`, `´`, `[`, `]`, `~`, `\`, `/`), `US / ANSI`, `Notebook / 75%` e `Foco Numpad`.
-- **Encaixe automático sem scroll horizontal:** as teclas escalam dinamicamente ao tamanho real da janela.
-- **NumLock OFF / ON:** alterne a visualização do Numpad (`NumpadIns`..`NumpadClear` vs `Numpad0`..`Numpad9`), com indicador luminoso quando a tecla possui regra no estado oposto.
-- **Qualquer teclado, hoje ou no futuro:** além das teclas desenhadas, o botão **Capturar tecla** e **+ Tecla extra** suportam `F13`–`F24`, teclas de mídia, botões laterais do mouse (`XButton1`/`XButton2`) e ScanCodes (`SC027`, `SC056`, `SC073`, `SC07E`, etc.).
-- **Tema escuro e claro** com contraste conferido (WCAG AA).
+### Interactive, portable visual keyboard
+- **4 one-click layouts:** `ABNT2 100%` (including `Ç`, `´`, `[`, `]`, `~`, `\`, `/`), `US / ANSI`, `Laptop / 75%`, and `Numpad Focus`.
+- **Auto-fit with zero horizontal scroll:** keys scale dynamically to the actual window size.
+- **NumLock OFF / ON:** toggle the Numpad view (`NumpadIns`..`NumpadClear` vs. `Numpad0`..`Numpad9`), with a status indicator whenever a key has a rule configured for the opposite state.
+- **Any keyboard, today or tomorrow:** beyond the rendered keys, **Capture Key** and **+ Extra Key** support `F13`–`F24`, media keys, side mouse buttons (`XButton1`/`XButton2`), and ScanCodes (`SC027`, `SC056`, `SC073`, `SC07E`, etc.).
+- **Dark and light themes** with verified contrast (WCAG AA).
 
-### 6 tipos de comportamento (incluindo Teclas Híbridas)
-1. **Atalho (`send`):** combinações como `Ctrl+C`, `Win+V`, `Shift+Enter`, `Ctrl+Enter`, `Delete`, `Backspace`, `Tab`.
-2. **⚡ Tecla Híbrida (`hybrid`):** generalize o comportamento de camadas e combos para *qualquer* tecla do teclado (ex.: `Numpad 5`, `CapsLock`, `Space`):
-   - **Segurar tecla (`hold_key`)** + combos (`TeclaBase + Parceira` → `AltTab`, `ShiftAltTab`, atalho, texto ou bloqueio)
-   - **Toque simples (`tap_send`)** + combos
-   - **Toque rápido vs. segurar (`tap_and_hold`)** com limiar configurável (`80`–`2000 ms`)
-   - **Somente prefixo de combos (`combo_only`)** com opção de *passthrough* (`~`)
-   - Ao passar o mouse ou editar uma tecla híbrida, todas as teclas parceiras acendem no teclado.
-3. **Remap nativo (`remap`):** troca 1:1 (`CapsLock::LControl`) preservando modificadores.
-4. **Texto (`text`):** envia snippets literais via `SendText(...)` com escape seguro.
-5. **Especial (`special`):** `AltTab`, `ShiftAltTab`, mídia, volume, navegação, captura de tela, histórico de área de transferência e mais.
-6. **Desativar (`disabled`):** bloqueia teclas indesejadas (`Insert`, `CapsLock`, etc.).
+### 6 behavior types (including Hybrid Keys)
+1. **Shortcut (`send`):** key combinations such as `Ctrl+C`, `Win+V`, `Shift+Enter`, `Ctrl+Enter`, `Delete`, `Backspace`, and `Tab`.
+2. **⚡ Hybrid Key (`hybrid`):** generalize layers and combos to *any* key on the keyboard (e.g., `Numpad 5`, `CapsLock`, `Space`):
+   - **Hold key (`hold_key`)** + combos (`BaseKey + Partner` → `AltTab`, `ShiftAltTab`, shortcut, text, or block)
+   - **Single tap (`tap_send`)** + combos
+   - **Tap vs. hold (`tap_and_hold`)** with a configurable threshold (`80`–`2000 ms`)
+   - **Combo-only prefix (`combo_only`)** with an optional *passthrough* (`~`)
+   - Hovering over or editing a hybrid key highlights all of its partner keys on the keyboard.
+3. **Native remap (`remap`):** 1:1 remap (`CapsLock::LControl`) preserving modifiers.
+4. **Text (`text`):** sends literal snippets via `SendText(...)` with safe escaping.
+5. **Special (`special`):** `AltTab`, `ShiftAltTab`, media, volume, navigation, screenshot capture, clipboard history, and more.
+6. **Disable (`disabled`):** blocks unwanted keys (`Insert`, `CapsLock`, etc.).
 
-### Fluxo seguro de edição e operação
-- **Captura física real (`scripts/capture_key.ahk`):** suspende temporariamente os remapeamentos via IPC, captura a tecla física exata via `InputHook` do AutoHotkey v2 (inclusive `NumpadClear`, `F12`, `Alt`, `Win`, ScanCodes) e retoma automaticamente.
-- **Múltiplas regras na mesma tecla:** crie uma regra Global e variações por aplicativo (`#HotIf WinActive("ahk_exe Code.exe")`) na mesma tecla.
-- **Perfis múltiplos:** crie, alterne, duplique e exclua perfis (ex.: escritório, notebook em viagem, edição de áudio, jogos).
-- **Aplicar, Iniciar, Pausar e Descartar:**
-  - Valida toda geração com `AutoHotkey64.exe /validate /ErrorStdOut=UTF-8` antes de tocar no arquivo ativo.
-  - Gravação atômica + até **15 backups datados** do `.ahk` em `backups/`.
-  - **Botão Descartar:** reverte alterações não aplicadas para o último snapshot aplicado (`config.applied.json`) sem perder tema/layout.
-  - **Menu na bandeja + IPC ao vivo:** duplo clique no ícone do AutoHotkey na bandeja abre o KeyForge; pausar/retomar sincroniza em tempo real.
-  - **Startup limpo:** gerencia um único atalho (`KeyForge Remapeamentos.lnk`) na pasta Inicializar e detecta/unifica cópias duplicadas antigas.
+### Safe editing and runtime workflow
+- **True physical key capture (`scripts/capture_key.ahk`):** temporarily suspends active remappings over IPC, captures the exact physical key via AutoHotkey v2's `InputHook` (including `NumpadClear`, `F12`, `Alt`, `Win`, and ScanCodes), and automatically resumes.
+- **Multiple rules per key:** combine a Global rule with per-application overrides (`#HotIf WinActive("ahk_exe Code.exe")`) on the same key.
+- **Multiple profiles:** create, switch, duplicate, and delete profiles (e.g., office, travel laptop, audio editing, gaming).
+- **Apply, Start, Pause, and Discard:**
+  - Validates every generated script with `AutoHotkey64.exe /validate /ErrorStdOut=UTF-8` before touching the active file.
+  - Atomic writes + up to **15 timestamped backups** of the `.ahk` file in `backups/`.
+  - **Discard button:** rolls back unapplied edits to the last applied snapshot (`config.applied.json`) without losing your theme or layout settings.
+  - **Tray menu + live IPC:** double-clicking the AutoHotkey tray icon opens KeyForge; pause/resume stays synced in real time.
+  - **Clean startup:** manages a single shortcut (`KeyForge Remapeamentos.lnk`) in the Windows Startup folder and detects/consolidates legacy duplicate copies.
 
 ---
 
-## Pré-requisitos
+## Prerequisites
 
-- **Windows 10 ou Windows 11**
-- **Python 3.10+** *(apenas biblioteca padrão — zero `pip install`)*
-- **AutoHotkey v2** (`AutoHotkey64.exe` ou `AutoHotkey32.exe`)
+- **Windows 10 or Windows 11**
+- **Python 3.10+** *(standard library only — zero `pip install`)*
+- **AutoHotkey v2** (`AutoHotkey64.exe` or `AutoHotkey32.exe`)
 
-Instalação rápida via `winget`:
+Quick install via `winget`:
 
 ```powershell
 winget install Python.Python.3.13
 winget install AutoHotkey.AutoHotkey
 ```
 
-> O editor abre em uma janela dedicada sem abas usando o Microsoft Edge (`--app`) com perfil isolado. Se o Edge não estiver disponível, abre no navegador padrão.
+> The editor opens in a dedicated tabless window using Microsoft Edge (`--app`) with an isolated profile. If Edge is unavailable, it falls back to your default browser.
 
 ---
 
-## Instalação rápida
+## Quick Start
 
-### 1. Clonar o repositório
+### 1. Clone the repository
 ```powershell
 git clone https://github.com/vstnt/keyforge.git
 cd keyforge
 ```
 
-### 2. Criar atalho no Menu Iniciar (`instalar.ps1`)
+### 2. Create a Start Menu shortcut (`instalar.ps1`)
 ```powershell
 .\instalar.ps1
 ```
 
-Com atalho na Área de Trabalho e abertura imediata:
+With a Desktop shortcut and immediate launch:
 ```powershell
 .\instalar.ps1 -CriarAtalhoDesktop -AbrirAgora
 ```
 
-### 3. Abrir diretamente (sem instalar atalhos)
-- **Silencioso (sem janela de console):** duplo clique em `KeyForge.vbs`.
-- **Pelo terminal:** `python run.py`.
+### 3. Launch directly (without installing shortcuts)
+- **Silent launch (no console window):** double-click `KeyForge.vbs`.
+- **From the terminal:** `python run.py`.
 
-### 4. Levar para outro notebook (Portabilidade)
-- **Via JSON:** em **Ajustes → Exportar JSON** / **Importar JSON**, leve todos os perfis e regras para outra máquina (o caminho local do `.ahk` é preservado automaticamente).
-- **Via `.ahk` existente:** importe qualquer script AutoHotkey v2 pela interface (**Importar .ahk**) ou via CLI (`python run.py --import-ahk seu-script.ahk --apply`).
-- **Modo portável (pendrive / pasta sincronizada):** crie um arquivo vazio `keyforge.portable` (salva `config.json` e `backups/` em `./data/`) ou coloque `keyforge.config.json` ao lado de `run.py` (salva `backups/` em `./data/`). A variável `KEYFORGE_DATA_DIR`, quando definida, tem precedência sobre o modo portável.
-- **Exemplo pronto:** veja [examples/numpad-productivity.json](examples/numpad-productivity.json).
+### 4. Take it to another machine (Portability)
+- **Via JSON:** use **Settings → Export JSON** / **Import JSON** to move all profiles and rules to another machine (the local `.ahk` path is preserved automatically).
+- **From an existing `.ahk` script:** import any AutoHotkey v2 script through the UI (**Import .ahk**) or via CLI (`python run.py --import-ahk your-script.ahk --apply`).
+- **Portable mode (USB drive / synced folder):** create an empty `keyforge.portable` file (stores `config.json` and `backups/` in `./data/`) or place `keyforge.config.json` next to `run.py` (stores `backups/` in `./data/`). When set, `KEYFORGE_DATA_DIR` takes precedence over portable mode.
+- **Ready-to-use example:** see [examples/numpad-productivity.json](examples/numpad-productivity.json).
 
 ---
 
-## Uso via CLI
+## CLI Usage
 
 ```powershell
-# Abrir o editor desktop (reutiliza instância já aberta, se houver)
+# Open the desktop editor (reuses an already running instance, if any)
 python run.py
 
-# Rodar servidor local em porta fixa sem abrir janela
+# Run the local server on a fixed port without opening a window
 python run.py --port 8765 --no-browser --no-auto-shutdown
 
-# Importar um script .ahk v2 para o perfil ativo e já aplicar/recarregar
-python run.py --import-ahk .\meu-script.ahk --apply
+# Import an AutoHotkey v2 .ahk script into the active profile and apply/reload immediately
+python run.py --import-ahk .\my-script.ahk --apply
 
-# Apenas regenerar, validar e recarregar o script ativo
+# Regenerate, validate, and reload the active script only
 python run.py --apply
 
-# Aplicar e unificar cópia duplicada antiga na pasta Startup (com backup prévio)
+# Apply and consolidate legacy duplicate copies in the Startup folder (with prior backup)
 python run.py --apply --clean-legacy-startup
 ```
 
-### Variáveis de ambiente opcionais
+### Optional environment variables
 
-| Variável | Função |
+| Variable | Purpose |
 |---|---|
-| `KEYFORGE_DATA_DIR` | Diretório personalizado para `config.json`, `config.applied.json` e `backups/` |
-| `KEYFORGE_AHK_PATH` | Caminho padrão do script `.ahk` gerado |
-| `KEYFORGE_AHK_EXE` | Caminho explícito do `AutoHotkey64.exe` |
-| `KEYFORGE_DEBUG` | Habilita logs HTTP do servidor local no console |
+| `KEYFORGE_DATA_DIR` | Custom directory for `config.json`, `config.applied.json`, and `backups/` |
+| `KEYFORGE_AHK_PATH` | Default path for the generated `.ahk` script |
+| `KEYFORGE_AHK_EXE` | Explicit path to `AutoHotkey64.exe` |
+| `KEYFORGE_DEBUG` | Enables local server HTTP logs in the console |
 
 ---
 
-## Estrutura do projeto
+## Project Structure
 
 ```text
 keyforge/
-├── run.py                          # Launcher desktop e CLI
-├── KeyForge.vbs                    # Inicializador silencioso (sem flash de console)
-├── instalar.ps1                    # Instalador portável de atalhos no Windows
-├── LICENSE                         # Licença MIT
+├── run.py                          # Desktop launcher and CLI
+├── KeyForge.vbs                    # Silent launcher (no console flash)
+├── instalar.ps1                    # Portable Windows shortcut installer
+├── LICENSE                         # MIT License
 ├── keyforge/
-│   ├── __init__.py                 # Versão do pacote
-│   ├── keys.py                     # Catálogo canônico AHK v2, allowlists e escape seguro
-│   ├── model.py                    # Schema, validação de conflitos, regras híbridas e avisos
-│   ├── generator.py                # Gerador determinístico de AutoHotkey v2 + bandeja + IPC
-│   ├── importer.py                 # Importador de scripts .ahk v2 (BOM, #HotIf, blocos híbridos)
-│   ├── ahk_runtime.py              # /validate, execução desacoplada, IPC, backups, Startup .lnk e captura
-│   ├── paths.py                    # Descoberta portável de caminhos (inclusive OneDrive Documents)
-│   └── server.py                   # Servidor HTTP local endurecido (REST + SSE + snapshot aplicado)
+│   ├── __init__.py                 # Package version
+│   ├── keys.py                     # Canonical AHK v2 key catalog, allowlists, and safe escaping
+│   ├── model.py                    # Schema, conflict validation, hybrid rules, and warnings
+│   ├── generator.py                # Deterministic AutoHotkey v2 generator + tray + IPC
+│   ├── importer.py                 # AHK v2 script importer (BOM, #HotIf, hybrid blocks)
+│   ├── ahk_runtime.py              # /validate, detached execution, IPC, backups, Startup .lnk, and capture
+│   ├── paths.py                    # Portable path discovery (including OneDrive Documents)
+│   └── server.py                   # Hardened local HTTP server (REST + SSE + applied snapshot)
 ├── ui/
-│   ├── index.html                  # Interface principal e modais
-│   ├── styles.css                  # Tema Mechanical Studio (escuro/claro, WCAG AA, auto-fit)
-│   ├── layouts.js                  # Layouts ABNT2 100%, US/ANSI, Notebook 75% e Foco Numpad
-│   ├── app.js                      # Estado, editor híbrido, captura física e rollback
-│   ├── favicon.svg                 # Ícone vetorial da janela
-│   └── keyforge.ico                # Ícone multi-resolução (Menu Iniciar e bandeja do Windows)
+│   ├── index.html                  # Main UI and modals
+│   ├── styles.css                  # Mechanical Studio theme (dark/light, WCAG AA, auto-fit)
+│   ├── layouts.js                  # ABNT2 100%, US/ANSI, Laptop 75%, and Numpad Focus layouts
+│   ├── app.js                      # State, hybrid editor, physical capture, and rollback
+│   ├── favicon.svg                 # Vector window icon
+│   └── keyforge.ico                # Multi-resolution icon (Start Menu and Windows tray)
 ├── scripts/
-│   └── capture_key.ahk             # Helper AHK v2 de captura física de tecla única
+│   └── capture_key.ahk             # AHK v2 helper for single physical key capture
 ├── examples/
-│   └── numpad-productivity.json    # Perfil de exemplo importável
-└── tests/                          # Suíte completa unittest (195 testes, inclui AHK /validate real)
+│   └── numpad-productivity.json    # Importable sample profile
+└── tests/                          # Full unittest suite (195 tests, including real AHK /validate)
 ```
 
 ---
 
-## Testes
+## Testing
 
 ```powershell
-# Rodar toda a suíte (stdlib unittest + validação real com AutoHotkey64.exe /validate)
+# Run the full test suite (stdlib unittest + real validation with AutoHotkey64.exe /validate)
 python -B -m unittest discover -s tests -t . -v
 
-# Checagem de sintaxe JavaScript da UI (opcional, requer Node.js)
+# UI JavaScript syntax check (optional, requires Node.js)
 node --check ui/layouts.js
 node --check ui/app.js
 ```
 
 ---
 
-## Segurança
+## Security
 
-- Servidor local restrito a `127.0.0.1` em porta efêmera, com validação estrita de `Host`, `Origin` e token CSRF por sessão (`X-KeyForge-Token` e `?token=` no SSE via `secrets.compare_digest` em bytes UTF-8).
-- Header `Content-Security-Policy` restritivo e proteção contra *path traversal* na entrega de arquivos estáticos.
-- Allowlist rigorosa de teclas, modificadores, executáveis (`#HotIf WinActive`) e extensão `.ahk` (bloqueando fluxos alternativos NTFS `:`), com escape completo de strings e validação prévia obrigatória via `AutoHotkey64.exe /validate`.
+- Local HTTP server bound strictly to `127.0.0.1` on an ephemeral port, enforcing `Host` and `Origin` validation plus a per-session CSRF token (`X-KeyForge-Token`, and `?token=` for SSE verified via `secrets.compare_digest` over UTF-8 bytes).
+- Restrictive `Content-Security-Policy` header and path-traversal protection on static asset delivery.
+- Strict allowlists for keys, modifiers, executable names (`#HotIf WinActive`), and `.ahk` file extensions (blocking NTFS alternate data streams containing `:`), paired with full string escaping and mandatory pre-flight validation via `AutoHotkey64.exe /validate`.
 
 ---
 
-## Licença
+## License
 
-Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE) para mais detalhes.
+Distributed under the **MIT** License. See [LICENSE](LICENSE) for details.
